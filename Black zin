@@ -1,0 +1,190 @@
+-- Blackzin 1.0 com Fechar e Minimizar
+local ScreenGui = Instance.new("ScreenGui")
+local MainFrame = Instance.new("Frame")
+local LeftPanel = Instance.new("Frame")
+local RightPanel = Instance.new("Frame")
+local Title = Instance.new("TextLabel")
+local UIListLayoutLeft = Instance.new("UIListLayout")
+local UIListLayoutRight = Instance.new("UIListLayout")
+
+-- Botão de Abrir (quando minimizado)
+local OpenBtn = Instance.new("TextButton")
+local OpenCorner = Instance.new("UICorner")
+
+ScreenGui.Name = "BlackzinHub"
+ScreenGui.Parent = game.CoreGui
+ScreenGui.ResetOnSpawn = false
+
+-- Janela Principal
+MainFrame.Name = "MainFrame"
+MainFrame.Parent = ScreenGui
+MainFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+MainFrame.Position = UDim2.new(0.3, 0, 0.3, 0)
+MainFrame.Size = UDim2.new(0, 550, 0, 350)
+MainFrame.Active = true
+MainFrame.Draggable = true
+
+-- Título
+Title.Parent = MainFrame
+Title.Size = UDim2.new(1, 0, 0, 40)
+Title.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+Title.Text = "Blackzin 1.0"
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.TextSize = 18
+Title.Font = Enum.Font.GothamBold
+Title.TextXAlignment = Enum.TextXAlignment.Left
+Title.Position = UDim2.new(0, 10, 0, 0)
+
+-- Botão FECHAR (X)
+local CloseBtn = Instance.new("TextButton")
+CloseBtn.Name = "CloseBtn"
+CloseBtn.Parent = MainFrame
+CloseBtn.Size = UDim2.new(0, 30, 0, 30)
+CloseBtn.Position = UDim2.new(1, -35, 0, 5)
+CloseBtn.Text = "X"
+CloseBtn.BackgroundColor3 = Color3.fromRGB(150, 0, 0)
+CloseBtn.TextColor3 = Color3.new(1, 1, 1)
+CloseBtn.Font = Enum.Font.GothamBold
+local CloseCorner = Instance.new("UICorner")
+CloseCorner.CornerRadius = UDim.new(0, 8)
+CloseCorner.Parent = CloseBtn
+
+-- Botão MINIMIZAR (-)
+local MiniBtn = Instance.new("TextButton")
+MiniBtn.Name = "MiniBtn"
+MiniBtn.Parent = MainFrame
+MiniBtn.Size = UDim2.new(0, 30, 0, 30)
+MiniBtn.Position = UDim2.new(1, -70, 0, 5)
+MiniBtn.Text = "-"
+MiniBtn.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+MiniBtn.TextColor3 = Color3.new(1, 1, 1)
+MiniBtn.Font = Enum.Font.GothamBold
+local MiniCorner = Instance.new("UICorner")
+MiniCorner.CornerRadius = UDim.new(0, 8)
+MiniCorner.Parent = MiniBtn
+
+-- Configuração do Botão de Abrir (fica escondido no início)
+OpenBtn.Name = "OpenBtn"
+OpenBtn.Parent = ScreenGui
+OpenBtn.Size = UDim2.new(0, 50, 0, 50)
+OpenBtn.Position = UDim2.new(0.05, 0, 0.4, 0)
+OpenBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+OpenBtn.Text = "B" -- Letra do seu Hub
+OpenBtn.TextColor3 = Color3.new(1, 1, 1)
+OpenBtn.Visible = false
+OpenBtn.Draggable = true
+OpenCorner.Parent = OpenBtn
+
+-- Painel Esquerdo
+LeftPanel.Parent = MainFrame
+LeftPanel.Position = UDim2.new(0, 0, 0, 40)
+LeftPanel.Size = UDim2.new(0, 170, 1, -40)
+LeftPanel.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+
+UIListLayoutLeft.Parent = LeftPanel
+UIListLayoutLeft.Padding = UDim.new(0, 2)
+
+-- Painel Direito
+RightPanel.Parent = MainFrame
+RightPanel.Position = UDim2.new(0, 175, 0, 45)
+RightPanel.Size = UDim2.new(0, 365, 0, 295)
+RightPanel.BackgroundTransparency = 1
+
+UIListLayoutRight.Parent = RightPanel
+UIListLayoutRight.Padding = UDim.new(0, 5)
+UIListLayoutRight.HorizontalAlignment = Enum.HorizontalAlignment.Center
+
+-- BANCO DE DADOS
+local ScriptsRepo = {
+    ["Scripts aleatório 💅"] = {
+        WithKey = {},
+        NoKey = {
+            {Nome = "Agresiv Script", Code = 'loadstring(game:HttpGet("https://raw.githubusercontent.com/agresiv111/script/refs/heads/main/main.lua"))()'},
+            {Nome = "Universal Aimbot", Code = 'loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-aimbot-script-keyless-87416"))()'},
+            {Nome = "Blessed Hub (Brainrot)", Code = 'loadstring(game:HttpGet("https://raw.githubusercontent.com/mynamewendel-ctrl/Blessed-Hub-X-/refs/heads/main/Escape%20Tsunami%20For%20Brainrots.lua"))()'}
+        }
+    },
+    ["Blox fruits 🍅"] = {
+        WithKey = {},
+        NoKey = {
+            {Nome = "Redz Hub", Code = 'loadstring(game:HttpGet("https://raw.githubusercontent.com/luraobermeyer-jpg/redzhub/refs/heads/main/redzhub.lua.txt"))()'}
+        }
+    },
+    ["Roube um brainrot 🤜"] = {
+        WithKey = {},
+        NoKey = {
+            {Nome = "Cartola Hub", Code = 'loadstring(game:HttpGet("https://raw.githubusercontent.com/Davi999z/Cartola-Hub/refs/heads/main/StealABrainrot.lua",true))()'}
+        }
+    },
+    ["Murderer 🔪"] = { WithKey = {}, NoKey = {} },
+    ["Brookraven 🏠"] = { WithKey = {}, NoKey = {} }
+}
+
+-- Funções de UI
+local function listScripts(lista)
+    for _, child in pairs(RightPanel:GetChildren()) do
+        if child:IsA("TextButton") or child:IsA("TextLabel") then child:Destroy() end
+    end
+    for _, item in pairs(lista) do
+        local sBtn = Instance.new("TextButton")
+        sBtn.Size = UDim2.new(0, 300, 0, 40)
+        sBtn.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+        sBtn.Text = item.Nome
+        sBtn.TextColor3 = Color3.new(1,1,1)
+        sBtn.Font = Enum.Font.GothamSemibold
+        sBtn.Parent = RightPanel
+        sBtn.MouseButton1Click:Connect(function() loadstring(item.Code)() end)
+    end
+end
+
+local function showChoice(category)
+    for _, child in pairs(RightPanel:GetChildren()) do
+        if child:IsA("TextButton") or child:IsA("TextLabel") then child:Destroy() end
+    end
+    local data = ScriptsRepo[category]
+    local btnKey = Instance.new("TextButton")
+    btnKey.Size = UDim2.new(0, 150, 0, 50)
+    btnKey.Text = "[ Key ]"
+    btnKey.BackgroundColor3 = Color3.fromRGB(100, 30, 30)
+    btnKey.TextColor3 = Color3.new(1,1,1)
+    btnKey.Parent = RightPanel
+    
+    local btnNoKey = Instance.new("TextButton")
+    btnNoKey.Size = UDim2.new(0, 150, 0, 50)
+    btnNoKey.Text = "[ Sem Key ]"
+    btnNoKey.BackgroundColor3 = Color3.fromRGB(30, 100, 30)
+    btnNoKey.TextColor3 = Color3.new(1,1,1)
+    btnNoKey.Parent = RightPanel
+
+    btnKey.MouseButton1Click:Connect(function() listScripts(data.WithKey) end)
+    btnNoKey.MouseButton1Click:Connect(function() listScripts(data.NoKey) end)
+end
+
+-- Gerar Menu Lateral
+local nomes = {"Scripts aleatório 💅", "Blox fruits 🍅", "Murderer 🔪", "Brookraven 🏠", "Roube um brainrot 🤜"}
+for _, n in pairs(nomes) do
+    local b = Instance.new("TextButton")
+    b.Size = UDim2.new(1, 0, 0, 45)
+    b.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+    b.Text = n
+    b.TextColor3 = Color3.new(1,1,1)
+    b.Font = Enum.Font.Gotham
+    b.Parent = LeftPanel
+    b.MouseButton1Click:Connect(function() showChoice(n) end)
+end
+
+-- Eventos de Fechar e Minimizar
+CloseBtn.MouseButton1Click:Connect(function()
+    ScreenGui:Destroy()
+end)
+
+MiniBtn.MouseButton1Click:Connect(function()
+    MainFrame.Visible = false
+    OpenBtn.Visible = true
+end)
+
+OpenBtn.MouseButton1Click:Connect(function()
+    MainFrame.Visible = true
+    OpenBtn.Visible = false
+end)
+
